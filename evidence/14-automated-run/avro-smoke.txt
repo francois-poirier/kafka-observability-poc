@@ -1,16 +1,41 @@
-Avro round-trip and FULL compatibility checks passed; topic=poc-avro-events, schema subject=poc-avro-events-value, event_id=5475a169-d1e4-498b-8802-8a950d73f538
-[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
-
-[0m Container poc-kafka Running 
+Sending build context to Docker daemon  106.8kB
+STEP 1/6: FROM python:3.12-slim
+STEP 2/6: WORKDIR /app
+--> Using cache cedb0bf8030d98f600fde1af97bcf1c35df24d15083689ff0ff73d24eaed73f0
+--> cedb0bf8030d
+STEP 3/6: COPY scripts/requirements.txt .
+--> Using cache f27fbff1d571b2962464a7acbf3ed1bdd94b8670cd5aad298d7bf1a3e14f97b7
+--> f27fbff1d571
+STEP 4/6: RUN pip install --no-cache-dir --requirement requirements.txt
+--> Using cache 18f60f329258e3254e5bbc15bbeef68e6500eeb0b226097504b8867d31862609
+--> 18f60f329258
+STEP 5/6: COPY scripts/*.py ./
+--> Using cache 1f22a809852803bd1c0150319c8ae1778180d1c45ef30fc1f5572e61c037bdbd
+--> 1f22a8098528
+STEP 6/6: LABEL "com.docker.compose.image.builder"="classic"
+--> Using cache e40eca0e5f3673503cbafc63bba184a38e5cb7af205077f4e15b1a5b2cafac82
+COMMIT docker.io/library/kafka-observability-poc-avro-smoke
+--> e40eca0e5f36
+Successfully tagged docker.io/library/kafka-observability-poc-avro-smoke:latest
+Successfully tagged docker.io/library/kafka-observability-poc-tools:latest
+e40eca0e5f3673503cbafc63bba184a38e5cb7af205077f4e15b1a5b2cafac82
+Successfully built e40eca0e5f36
+Successfully tagged kafka-observability-poc-avro-smoke
+Avro round-trip and FULL compatibility checks passed; topic=poc-avro-events, schema subject=poc-avro-events-value, event_id=10df0ae7-562d-4769-8526-75c431d7037a
+ Container poc-kafka Running 
  Container poc-karapace Running 
  Container poc-kafka Waiting 
  Container poc-kafka Healthy 
+ Image kafka-observability-poc-avro-smoke Building 
+ Image kafka-observability-poc-avro-smoke Building 
+ Image kafka-observability-poc-avro-smoke Built 
+ Image kafka-observability-poc-avro-smoke Built 
  Container poc-kafka Waiting 
  Container poc-karapace Waiting 
- Container poc-kafka Healthy 
  Container poc-karapace Healthy 
- Container kafka-observability-poc-avro-smoke-run-6ce2b8fee8bb Creating 
- Container kafka-observability-poc-avro-smoke-run-6ce2b8fee8bb Created 
+ Container poc-kafka Healthy 
+ Container kafka-observability-poc-avro-smoke-run-41a33b1f005e Creating 
+ Container kafka-observability-poc-avro-smoke-run-41a33b1f005e Created 
 /app/avro-smoke.py:36: DeprecationWarning: AvroProducer has been deprecated. Use AvroSerializer instead.
   producer = AvroProducer(
 /app/avro-smoke.py:52: DeprecationWarning: AvroConsumer has been deprecated. Use AvroDeserializer instead.
