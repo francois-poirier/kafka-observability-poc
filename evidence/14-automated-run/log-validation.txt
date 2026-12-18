@@ -1,6 +1,4 @@
 Found 101/101 events; 100 parsed, 1 parse failures, 0 missing original messages (minimum passing count: 96).
 Log validation passed.
-[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
-
-[0m Container kafka-observability-poc-tools-run-956e4fc8eb89 Creating 
- Container kafka-observability-poc-tools-run-956e4fc8eb89 Created 
+ Container kafka-observability-poc-tools-run-da79fa15d1f7 Creating 
+ Container kafka-observability-poc-tools-run-da79fa15d1f7 Created 

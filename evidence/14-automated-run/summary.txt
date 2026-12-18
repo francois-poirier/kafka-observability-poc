@@ -1,31 +1,31 @@
-Automated PoC run - 2026-12-17T14:44:06.346Z
-[15:44:06] Preparing environment
-[15:44:06] Starting the stack (first run pulls images; this can take several minutes)
-[15:44:52] Waiting for containers to become healthy
-[15:46:14] Avro round trip and FULL compatibility check
-[15:46:20] Log pipeline: 100 events plus 1 malformed event
-[15:46:28] Metric pipeline
-[15:46:30] Provisioning Kibana alert rules
-[15:48:15] Group 1: A07 (error log), A08 (5 parse failures), A03 (consumer lag)
-[15:51:51] ACTIVE observed for: A07, A08, A03
-[15:53:58] A07 : PASS (active=true, recovered=true)
-[15:53:58] A08 : PASS (active=true, recovered=true)
-[15:53:58] A03 : PASS (active=true, recovered=true)
-[15:53:58] Group 2: A02 (stop the OpenTelemetry Collector)
-[15:55:50] ACTIVE observed for: A02
-[15:55:51] Collector restarted
-[15:56:54] A02 : PASS (active=true, recovered=true)
-[15:56:54] Group 3: A01 (stop Kafka Exporter so the scrape target is down)
-[15:57:42] ACTIVE observed for: A01
-[15:57:43] Kafka Exporter restarted
-[15:58:46] A01 : PASS (active=true, recovered=true)
-[15:58:49] Results
-[15:58:49] Stack health       PASS
-[15:58:49] Avro/Karapace      PASS
-[15:58:49] Log ingestion      PASS
-[15:58:49] Metric ingestion   PASS
-[15:58:49] A07                PASS (active=true, recovered=true)
-[15:58:49] A08                PASS (active=true, recovered=true)
-[15:58:49] A03                PASS (active=true, recovered=true)
-[15:58:49] A02                PASS (active=true, recovered=true)
-[15:58:49] A01                PASS (active=true, recovered=true)
+Automated PoC run - 2026-12-18T11:55:42.365Z
+[12:55:42] Preparing environment
+[12:55:42] Starting the stack (first run pulls images; this can take several minutes)
+[12:57:19] Waiting for containers to become healthy
+[12:57:44] Avro round trip and FULL compatibility check
+[12:57:46] Log pipeline: 100 events plus 1 malformed event
+[12:57:49] Metric pipeline
+[12:57:49] Provisioning Kibana alert rules
+[12:59:31] Group 1: A07 (error log), A08 (5 parse failures), A03 (consumer lag)
+[13:03:06] ACTIVE observed for: A07, A08, A03
+[13:05:07] A07 : PASS (active=true, recovered=true)
+[13:05:07] A08 : PASS (active=true, recovered=true)
+[13:05:07] A03 : PASS (active=true, recovered=true)
+[13:05:07] Group 2: A02 (stop the OpenTelemetry Collector)
+[13:07:08] ACTIVE observed for: A02
+[13:07:08] Collector restarted
+[13:08:08] A02 : PASS (active=true, recovered=true)
+[13:08:08] Group 3: A01 (stop Kafka Exporter so the scrape target is down)
+[13:09:09] ACTIVE observed for: A01
+[13:09:09] Kafka Exporter restarted
+[13:11:09] A01 : PASS (active=true, recovered=true)
+[13:11:11] Results
+[13:11:11] Stack health       PASS
+[13:11:11] Avro/Karapace      PASS
+[13:11:11] Log ingestion      PASS
+[13:11:11] Metric ingestion   PASS
+[13:11:11] A07                PASS (active=true, recovered=true)
+[13:11:11] A08                PASS (active=true, recovered=true)
+[13:11:11] A03                PASS (active=true, recovered=true)
+[13:11:11] A02                PASS (active=true, recovered=true)
+[13:11:11] A01                PASS (active=true, recovered=true)

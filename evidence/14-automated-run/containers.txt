@@ -1,11 +1,8 @@
-NAME                 IMAGE                                                                         COMMAND                  SERVICE          CREATED         STATUS              PORTS
-poc-elasticsearch    cicdweuprddevopsacr.azurecr.io/elasticsearch/elasticsearch:9.2.0              "eswrapper"              elasticsearch    2 minutes ago   Up 2 minutes        127.0.0.1:9200->9200/tcp, 9300/tcp
-poc-kafka            cicdweuprddevopsacr.azurecr.io/kafka/apache-kafka:4.1.2                       "/etc/kafka/docker/r…"   kafka            2 minutes ago   Up 2 minutes        127.0.0.1:9092->9092/tcp
-poc-kafka-exporter   cicdweuprddevopsacr.azurecr.io/kafka-exporter:v1.11.0                         "--kafka.server=kafk…"   kafka-exporter   2 minutes ago   Up About a minute   127.0.0.1:9308->9308/tcp
-poc-karapace         cicdweuprddevopsacr.azurecr.io/kafka/karapace:6.2.4                           ""                       karapace         2 minutes ago   Up About a minute   127.0.0.1:8081->8081/tcp
-poc-kibana           cicdweuprddevopsacr.azurecr.io/kibana/kibana:9.2.0                            "/usr/local/bin/kiba…"   kibana           2 minutes ago   Up About a minute   127.0.0.1:5601->5601/tcp
-poc-logstash         cicdweuprddevopsacr.azurecr.io/logstash/logstash:9.2.0                        ""                       logstash         2 minutes ago   Up About a minute   5044/tcp, 9600/tcp, 127.0.0.1:5514->5514/tcp
-poc-otel-collector   cicdweuprddevopsacr.azurecr.io/otel/opentelemetry-collector-contrib:0.141.0   "--config=/etc/otelc…"   otel-collector   2 minutes ago   Up About a minute   4317-4318/tcp, 55679/tcp
-[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
-
-[0m
+NAME                 IMAGE                                                    COMMAND                  SERVICE          CREATED              STATUS          PORTS
+poc-elasticsearch    docker.elastic.co/elasticsearch/elasticsearch:9.2.0      "eswrapper"              elasticsearch    About a minute ago   Up 59 seconds   127.0.0.1:9200->9200/tcp, 9300/tcp
+poc-kafka            docker.io/apache/kafka:4.1.2                             "/etc/kafka/docker/r…"   kafka            About a minute ago   Up 59 seconds   127.0.0.1:9092->9092/tcp
+poc-kafka-exporter   docker.io/danielqsj/kafka-exporter:v1.11.0               "--kafka.server=kafk…"   kafka-exporter   About a minute ago   Up 45 seconds   127.0.0.1:9308->9308/tcp
+poc-karapace         ghcr.io/aiven-open/karapace:6.2.4                        ""                       karapace         About a minute ago   Up 45 seconds   127.0.0.1:8081->8081/tcp
+poc-kibana           docker.elastic.co/kibana/kibana:9.2.0                    "/usr/local/bin/kiba…"   kibana           About a minute ago   Up 36 seconds   127.0.0.1:5601->5601/tcp
+poc-logstash         docker.elastic.co/logstash/logstash:9.2.0                ""                       logstash         About a minute ago   Up 36 seconds   5044/tcp, 9600/tcp, 127.0.0.1:5514->5514/tcp
+poc-otel-collector   docker.io/otel/opentelemetry-collector-contrib:0.141.0   "--config=/etc/otelc…"   otel-collector   About a minute ago   Up 36 seconds   4317-4318/tcp, 55679/tcp
