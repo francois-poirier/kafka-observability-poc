@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-labelledby="title description">
+  <title id="title">Local Kafka observability PoC architecture</title>
+  <desc id="description">Kafka application and test logs flow through Kafka Exporter, OpenTelemetry Collector, Logstash, Elasticsearch, and Kibana. Local Kibana alert actions are written to the Kibana server log.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#526579"/>
+    </marker>
+    <style>
+      text { font-family: Segoe UI, Arial, sans-serif; fill: #172b3a; }
+      .title { font-size: 25px; font-weight: 700; }
+      .node-title { font-size: 16px; font-weight: 700; }
+      .node-detail { font-size: 13px; fill: #43586b; }
+      .edge-label { font-size: 12px; fill: #43586b; }
+      .edge { fill: none; stroke: #526579; stroke-width: 2; marker-end: url(#arrow); }
+      .node { stroke-width: 2; rx: 12; }
+    </style>
+  </defs>
+  <rect width="1280" height="560" rx="18" fill="#f5f8fb"/>
+  <text class="title" x="40" y="46">Local PoC architecture</text>
+
+  <path class="edge" d="M250 112 H330"/>
+  <path class="edge" d="M150 148 V220 H330"/>
+  <path class="edge" d="M510 265 H580"/>
+  <path class="edge" d="M760 265 H830"/>
+  <path class="edge" d="M1010 265 H1080"/>
+  <path class="edge" d="M150 448 H330"/>
+  <path class="edge" d="M510 448 H1030 V315 H1080"/>
+  <path class="edge" d="M1170 315 V385"/>
+  <path class="edge" d="M1080 448 H1010"/>
+
+  <text class="edge-label" x="265" y="101">schema</text>
+  <text class="edge-label" x="158" y="202">produce / consume</text>
+  <text class="edge-label" x="520" y="251">Kafka metrics :9308</text>
+  <text class="edge-label" x="775" y="251">scrape</text>
+  <text class="edge-label" x="1018" y="251">OTel metrics</text>
+  <text class="edge-label" x="250" y="435">RFC 5424 :5514</text>
+  <text class="edge-label" x="720" y="435">ECS-shaped log documents</text>
+  <text class="edge-label" x="1180" y="355">alerts</text>
+  <text class="edge-label" x="1015" y="435">local actions</text>
+
+  <rect class="node" x="70" y="76" width="180" height="72" fill="#e8f1ff" stroke="#6992c7"/>
+  <text class="node-title" x="160" y="105" text-anchor="middle">Avro smoke app</text>
+  <text class="node-detail" x="160" y="128" text-anchor="middle">producer / consumer</text>
+
+  <rect class="node" x="330" y="76" width="180" height="72" fill="#f0eaff" stroke="#9272c5"/>
+  <text class="node-title" x="420" y="105" text-anchor="middle">Karapace</text>
+  <text class="node-detail" x="420" y="128" text-anchor="middle">Schema Registry</text>
+
+  <rect class="node" x="330" y="220" width="180" height="90" fill="#fff3dc" stroke="#d19a3b"/>
+  <text class="node-title" x="420" y="254" text-anchor="middle">Apache Kafka 4.1.2</text>
+  <text class="node-detail" x="420" y="279" text-anchor="middle">single local broker</text>
+
+  <rect class="node" x="580" y="220" width="180" height="90" fill="#e6f5eb" stroke="#65a47a"/>
+  <text class="node-title" x="670" y="254" text-anchor="middle">Kafka Exporter</text>
+  <text class="node-detail" x="670" y="279" text-anchor="middle">Prometheus metrics</text>
+
+  <rect class="node" x="830" y="220" width="180" height="90" fill="#e6f5eb" stroke="#65a47a"/>
+  <text class="node-title" x="920" y="254" text-anchor="middle">OTel Collector</text>
+  <text class="node-detail" x="920" y="279" text-anchor="middle">scrape and export</text>
+
+  <rect class="node" x="1080" y="220" width="180" height="95" fill="#e3f2f4" stroke="#5b9da7"/>
+  <text class="node-title" x="1170" y="254" text-anchor="middle">Elasticsearch</text>
+  <text class="node-detail" x="1170" y="279" text-anchor="middle">logs and metrics</text>
+
+  <rect class="node" x="70" y="412" width="180" height="72" fill="#e8f1ff" stroke="#6992c7"/>
+  <text class="node-title" x="160" y="441" text-anchor="middle">Syslog generator</text>
+  <text class="node-detail" x="160" y="464" text-anchor="middle">RFC 5424 test logs</text>
+
+  <rect class="node" x="330" y="412" width="180" height="72" fill="#fff3dc" stroke="#d19a3b"/>
+  <text class="node-title" x="420" y="441" text-anchor="middle">Logstash</text>
+  <text class="node-detail" x="420" y="464" text-anchor="middle">parse and enrich</text>
+
+  <rect class="node" x="1080" y="385" width="180" height="72" fill="#e3f2f4" stroke="#5b9da7"/>
+  <text class="node-title" x="1170" y="414" text-anchor="middle">Kibana</text>
+  <text class="node-detail" x="1170" y="437" text-anchor="middle">dashboards and alerts</text>
+
+  <rect class="node" x="830" y="412" width="180" height="72" fill="#fcebea" stroke="#c87972"/>
+  <text class="node-title" x="920" y="441" text-anchor="middle">Kibana server log</text>
+  <text class="node-detail" x="920" y="464" text-anchor="middle">local alert notifications</text>
+</svg>

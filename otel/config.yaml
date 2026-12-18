@@ -1,0 +1,71 @@
+receivers:
+  prometheus/remote_kafka:
+    config:
+      scrape_configs:
+        - job_name: remote-kafka
+          scrape_interval: 60s
+          scrape_timeout: 10s
+          metrics_path: /metrics
+          scheme: https
+          basic_auth:
+            username: ${env:PROMETHEUS_USERNAME}
+            password: ${env:PROMETHEUS_PASSWORD}
+          tls_config:
+            ca_file: /etc/otel/certs/prometheus-ca.pem
+            insecure_skip_verify: false
+          static_configs:
+            - targets:
+                - ${env:PROMETHEUS_HOST}:${env:PROMETHEUS_PORT}
+              labels:
+                service_name: kafka
+                deployment_environment: ${env:DEPLOYMENT_ENVIRONMENT}
+                kafka_cluster: ${env:KAFKA_CLUSTER}
+                kafka_service: ${env:KAFKA_SERVICE}
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 256
+    spike_limit_mib: 64
+  resource/kafka:
+    attributes:
+      - key: service.name
+        value: kafka
+        action: upsert
+      - key: deployment.environment.name
+        value: ${env:DEPLOYMENT_ENVIRONMENT}
+        action: upsert
+      - key: kafka.cluster
+        value: ${env:KAFKA_CLUSTER}
+        action: upsert
+      - key: kafka.service
+        value: ${env:KAFKA_SERVICE}
+        action: upsert
+  batch:
+    timeout: 10s
+    send_batch_size: 1024
+
+exporters:
+  debug:
+    verbosity: basic
+  elasticsearch:
+    endpoints:
+      - http://elasticsearch:9200
+    mapping:
+      mode: otel
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    metrics:
+      receivers:
+        - prometheus/remote_kafka
+      processors:
+        - memory_limiter
+        - resource/kafka
+        - batch
+      exporters:
+        - debug
+        - elasticsearch

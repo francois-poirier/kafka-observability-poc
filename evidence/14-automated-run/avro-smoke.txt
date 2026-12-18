@@ -1,0 +1,17 @@
+Avro round-trip and FULL compatibility checks passed; topic=poc-avro-events, schema subject=poc-avro-events-value, event_id=5475a169-d1e4-498b-8802-8a950d73f538
+[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[0m Container poc-kafka Running 
+ Container poc-karapace Running 
+ Container poc-kafka Waiting 
+ Container poc-kafka Healthy 
+ Container poc-kafka Waiting 
+ Container poc-karapace Waiting 
+ Container poc-kafka Healthy 
+ Container poc-karapace Healthy 
+ Container kafka-observability-poc-avro-smoke-run-6ce2b8fee8bb Creating 
+ Container kafka-observability-poc-avro-smoke-run-6ce2b8fee8bb Created 
+/app/avro-smoke.py:36: DeprecationWarning: AvroProducer has been deprecated. Use AvroSerializer instead.
+  producer = AvroProducer(
+/app/avro-smoke.py:52: DeprecationWarning: AvroConsumer has been deprecated. Use AvroDeserializer instead.
+  consumer = AvroConsumer(

@@ -1,0 +1,11 @@
+Created local server-log connector: Kafka PoC local alerts
+Created: A01 Kafka broker unavailable
+Created: A02 Kafka metrics missing
+Created: A03 Kafka consumer lag high
+Created: A07 Kafka service error logs
+Created: A08 RFC 5424 parsing failures
+Alert provisioning complete. Notifications are written to Kibana's server log only.
+[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[0m Container kafka-observability-poc-tools-run-46bec90dd4c0 Creating 
+ Container kafka-observability-poc-tools-run-46bec90dd4c0 Created 

@@ -1,0 +1,7 @@
+metrics.up: 6 document(s) in the last 5 minute(s)
+metrics.kafka_brokers: 6 document(s) in the last 5 minute(s)
+Metrics validation passed.
+[4m>>>> Executing external compose provider "C:\\Users\\ESFPOI1\\AppData\\Local\\Microsoft\\WindowsApps\\docker-compose.exe". Please see podman-compose(1) for how to disable this message. <<<<
+
+[0m Container kafka-observability-poc-tools-run-f70879ec2a09 Creating 
+ Container kafka-observability-poc-tools-run-f70879ec2a09 Created 

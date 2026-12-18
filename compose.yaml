@@ -1,0 +1,250 @@
+name: kafka-observability-poc
+
+services:
+  kafka:
+    image: ${KAFKA_IMAGE:-apache/kafka}:${KAFKA_VERSION:-4.1.2}
+    container_name: poc-kafka
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_NUM_PARTITIONS: "1"
+    ports:
+      - "127.0.0.1:9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks:
+      - observability
+
+  kafka-exporter:
+    image: ${KAFKA_EXPORTER_IMAGE:-danielqsj/kafka-exporter}:${KAFKA_EXPORTER_VERSION:-v1.11.0}
+    container_name: poc-kafka-exporter
+    command: ["--kafka.server=kafka:9092"]
+    ports:
+      - "127.0.0.1:9308:9308"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - observability
+
+  karapace:
+    image: ${KARAPACE_IMAGE:-ghcr.io/aiven-open/karapace}:${KARAPACE_VERSION:-6.2.4}
+    container_name: poc-karapace
+    entrypoint: ["python3", "-m", "karapace"]
+    environment:
+      KARAPACE_KARAPACE_REGISTRY: "true"
+      KARAPACE_ADVERTISED_HOSTNAME: karapace
+      KARAPACE_ADVERTISED_PROTOCOL: http
+      KARAPACE_BOOTSTRAP_URI: kafka:9092
+      KARAPACE_PORT: "8081"
+      KARAPACE_HOST: 0.0.0.0
+      KARAPACE_CLIENT_ID: karapace-schema-registry
+      KARAPACE_GROUP_ID: karapace-schema-registry
+      KARAPACE_MASTER_ELECTION_STRATEGY: highest
+      KARAPACE_MASTER_ELIGIBILITY: "true"
+      KARAPACE_TOPIC_NAME: _schemas
+      KARAPACE_REPLICATION_FACTOR: "1"
+      KARAPACE_LOG_LEVEL: INFO
+      KARAPACE_COMPATIBILITY: FULL
+      KARAPACE_KAFKA_SCHEMA_READER_STRICT_MODE: "false"
+      KARAPACE_KAFKA_RETRIABLE_ERRORS_SILENCED: "true"
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "/opt/karapace/healthcheck.py", "http://127.0.0.1:8081/_health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    networks:
+      - observability
+
+  elasticsearch:
+    image: ${ELASTICSEARCH_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch}:${ELASTIC_VERSION:-9.2.0}
+    container_name: poc-elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks:
+      - observability
+
+  kibana:
+    image: ${KIBANA_IMAGE:-docker.elastic.co/kibana/kibana}:${ELASTIC_VERSION:-9.2.0}
+    container_name: poc-kibana
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: "local-poc-encryption-key-at-least-32-characters"
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    networks:
+      - observability
+
+  logstash:
+    image: ${LOGSTASH_IMAGE:-docker.elastic.co/logstash/logstash}:${ELASTIC_VERSION:-9.2.0}
+    container_name: poc-logstash
+    environment:
+      LS_JAVA_OPTS: "-Xms512m -Xmx512m"
+      KAFKA_CLUSTER: ${KAFKA_CLUSTER:-local-poc}
+      KAFKA_SERVICE: ${KAFKA_SERVICE:-kafka-local}
+      DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-dev}
+    ports:
+      - "127.0.0.1:5514:5514/tcp"
+    volumes:
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro,Z
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro,Z
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - observability
+
+  otel-collector:
+    image: ${OTEL_IMAGE:-otel/opentelemetry-collector-contrib}:${OTEL_VERSION:-0.141.0}
+    container_name: poc-otel-collector
+    command: ["--config=/etc/otelcol-contrib/config-local.yaml"]
+    volumes:
+      - ./otel/config-local.yaml:/etc/otelcol-contrib/config-local.yaml:ro,Z
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kafka-exporter:
+        condition: service_started
+    networks:
+      - observability
+
+  otel-collector-remote:
+    image: ${OTEL_IMAGE:-otel/opentelemetry-collector-contrib}:${OTEL_VERSION:-0.141.0}
+    container_name: poc-otel-collector-remote
+    profiles:
+      - remote-metrics
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    environment:
+      PROMETHEUS_HOST: ${PROMETHEUS_HOST:-replace-with-prometheus-host}
+      PROMETHEUS_PORT: ${PROMETHEUS_PORT:-9090}
+      PROMETHEUS_USERNAME: ${PROMETHEUS_USERNAME:-replace-with-prometheus-username}
+      PROMETHEUS_PASSWORD: ${PROMETHEUS_PASSWORD:-replace-with-prometheus-password}
+      KAFKA_CLUSTER: ${KAFKA_CLUSTER:-local-poc}
+      KAFKA_SERVICE: ${KAFKA_SERVICE:-kafka-local}
+      DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-dev}
+    volumes:
+      - ./otel/config.yaml:/etc/otelcol-contrib/config.yaml:ro,Z
+      - ./certs/prometheus-ca.pem:/etc/otel/certs/prometheus-ca.pem:ro,Z
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - observability
+
+  tools:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    profiles:
+      - tools
+    entrypoint: ["python"]
+    networks:
+      - observability
+
+  avro-smoke:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    profiles:
+      - kafka-smoke
+    depends_on:
+      kafka:
+        condition: service_healthy
+      karapace:
+        condition: service_healthy
+    command:
+      - python
+      - /app/avro-smoke.py
+    networks:
+      - observability
+
+  lag-producer:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    profiles:
+      - lag-test
+    depends_on:
+      kafka:
+        condition: service_healthy
+      karapace:
+        condition: service_healthy
+    command:
+      - python
+      - /app/consumer-lag-test.py
+      - producer
+      - --count
+      - "3000"
+      - --rate
+      - "50"
+    networks:
+      - observability
+
+  lag-consumer:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    profiles:
+      - lag-test
+    depends_on:
+      kafka:
+        condition: service_healthy
+      karapace:
+        condition: service_healthy
+    command:
+      - python
+      - /app/consumer-lag-test.py
+      - consumer
+      - --rate
+      - "10"
+    networks:
+      - observability
+
+networks:
+  observability:
+    name: kafka-observability-poc
+
+volumes:
+  es-data:
+    name: kafka-observability-es-data

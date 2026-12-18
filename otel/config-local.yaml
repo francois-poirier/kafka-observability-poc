@@ -1,0 +1,52 @@
+receivers:
+  prometheus/kafka_exporter:
+    config:
+      scrape_configs:
+        - job_name: local-kafka-exporter
+          scrape_interval: 15s
+          scrape_timeout: 10s
+          static_configs:
+            - targets: ["kafka-exporter:9308"]
+              labels:
+                service_name: kafka
+                deployment_environment: local
+                metrics_source: kafka-exporter
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 256
+    spike_limit_mib: 64
+  resource/kafka:
+    attributes:
+      - key: service.name
+        value: kafka
+        action: upsert
+      - key: deployment.environment.name
+        value: local
+        action: upsert
+      - key: kafka.metrics.source
+        value: local-kafka-exporter
+        action: upsert
+  batch:
+    timeout: 10s
+    send_batch_size: 1024
+
+exporters:
+  debug:
+    verbosity: basic
+  elasticsearch:
+    endpoints:
+      - http://elasticsearch:9200
+    mapping:
+      mode: otel
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    metrics:
+      receivers: [prometheus/kafka_exporter]
+      processors: [memory_limiter, resource/kafka, batch]
+      exporters: [debug, elasticsearch]
